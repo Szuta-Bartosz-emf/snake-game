@@ -1,0 +1,37 @@
+name: Build and Deploy to Azure
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Login to Azure
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Login to Azure Container Registry
+        run: |
+          az acr login --name acrfi21210
+
+      - name: Build Docker image
+        run: |
+          docker build -t acrfi21210.azurecr.io/snake-game:latest .
+
+      - name: Push Docker image
+        run: |
+          docker push acrfi21210.azurecr.io/snake-game:latest
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: Snake-game
+          images: acrfi21210.azurecr.io/snake-game-bsz:latest
